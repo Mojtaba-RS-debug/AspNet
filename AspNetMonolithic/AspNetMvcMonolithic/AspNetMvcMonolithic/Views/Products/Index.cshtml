@@ -1,0 +1,54 @@
+﻿@{
+    ViewBag.Title = "Product";
+}
+<h1>Product</h1>
+
+<div class="row form-groups" id="panelBar">
+        <input class="btn btn-secondary col-sm-1 m-2" type="button" id="btnRefresh" value="Refresh" />
+        <strong id="resultMessage" class="col-sm-1 m-2 text-secondary" style="opacity: 0; transition: opacity 0.5s;"></strong>
+</div>
+
+
+<div class="mt-5">
+    <table class="table table-hover" style="border: 1px solid #f0f0f0 !important">
+        <thead class="table-dark">
+            <tr>
+                <th>
+                    <input type="checkbox" class="form-check-input" id="selectAll">
+                </th>
+                <th>
+                    Code
+                </th>
+                <th>
+                    Title
+                </th>
+                <th>
+                    UnitPrice
+                </th>
+                <th>
+                    Quantity
+                </th>
+                <th>
+                    Discount
+                </th>
+                <th>
+                    RecordDescription
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4 d-flex justify-content-between">
+
+    <input class="btn btn-success col-sm-1 m-2" type="submit" id="goToOrder" value=" اطلاعات نهایی سفارش" />
+
+    <a asp-controller="Customer" asp-action="Index" class="btn btn-secondary">
+        ⬅️ ویرایش مشتری
+    </a>
+</div>
+
+<script src="~/js/Product.js"></script>
