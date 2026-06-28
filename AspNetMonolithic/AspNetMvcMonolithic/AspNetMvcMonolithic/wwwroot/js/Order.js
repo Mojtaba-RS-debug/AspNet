@@ -5,20 +5,12 @@ const btnAdd = document.getElementById("btnAdd");
 
 //Inputs
 const id = document.getElementById("id");
-const orderCode = document.getElementById("orderCode");
-const shipName = document.getElementById("shipName");
-const shipAddress = document.getElementById("shipAddress");
-const shipCity = document.getElementById("shipCity");
-const shipCountry = document.getElementById("shipCountry");
-const shipTel = document.getElementById("shipTel");
+const seller = document.getElementById("seller");
+const buyer = document.getElementById("buyer");
 
 //Validation Messages
-const orderCodeValidationMessage = document.getElementById("orderCodeValidationMessage");
-const shipNameValidationMessage = document.getElementById("shipNameValidationMessage");
-const shipAddressValidationMessage = document.getElementById("shipAddressValidationMessage");
-const shipCityValidationMessage = document.getElementById("shipCityValidationMessage");
-const shipCountryValidationMessage = document.getElementById("shipCountryValidationMessage");
-const shipTelValidationMessage = document.getElementById("shipTelValidationMessage");
+const sellerValidationMessage = document.getElementById("sellerValidationMessage");
+const buyerValidationMessage = document.getElementById("buyerValidationMessage");
 
 //Others
 const resultMessage = document.getElementById("resultMessage");
@@ -113,12 +105,8 @@ const Add = async (e) => {
                 let dto = {
                     Id: "",
                     CustomerId: customerId,
-                    OrderCode: orderCode.value,
-                    ShipName: shipName.value,
-                    ShipAddress: shipAddress.value,
-                    ShipCity: shipCity.value,
-                    ShipCountry: shipCountry.value,
-                    ShipTel: shipTel.value,
+                    Seller: seller.value,
+                    ShipAddress: buyer.value,
 
                     OrderDetaillist: detail
 
@@ -164,90 +152,39 @@ const DeleteProduct = id => {
 }
 
 const RefreshForm = () => {
-    orderCode.classList.remove("is-invalid", "is-valid");
-    shipName.classList.remove("is-invalid", "is-valid");
-    shipAddress.classList.remove("is-invalid", "is-valid");
-    shipCity.classList.remove("is-invalid", "is-valid");
-    shipCountry.classList.remove("is-invalid", "is-valid");
-    shipTel.classList.remove("is-invalid", "is-valid");
+    seller.classList.remove("is-invalid", "is-valid");
+    buyer.classList.remove("is-invalid", "is-valid");
 
-    orderCode.value = "";
-    shipName.value = "";
-    shipAddress.value = "";
-    shipCity.value = "";
-    shipCountry.value = "";
-    shipTel.value = "";
+    seller.value = "";
+    buyer.value = "";
 
-    orderCodeValidationMessage.innerText = "";
-    shipNameValidationMessage.innerText = "";
-    shipAddressValidationMessage.innerText = "";
-    shipCityValidationMessage.innerText = "";
-    shipCountryValidationMessage.innerText = "";
-    shipTelValidationMessage.innerText = "";
+    sellerValidationMessage.innerText = "";
+    buyerValidationMessage.innerText = "";
 }
 
 const ValidateFormDate = () => {
     let isValidDate = true;
 
-    if (orderCode.value === "") {
+    if (seller.value === "") {
 
-        orderCodeValidationMessage.innerText = "OrderCode is requaired";
-        orderCode.classList.add("is-invalid");
+        sellerValidationMessage.innerText = "OrderCode is requaired";
+        seller.classList.add("is-invalid");
         isValidDate = false;
     }
     else {
-        orderCode.classList.add("is-valid");
+        seller.classList.add("is-valid");
     }
 
-    if (shipName.value === "") {
+    if (buyer.value === "") {
 
-        shipNameValidationMessage.innerText = "ShipName is requaired";
-        shipName.classList.add("is-invalid");
+        buyerValidationMessage.innerText = "ShipName is requaired";
+        buyer.classList.add("is-invalid");
         isValidDate = false;
     }
     else {
-        shipName.classList.add("is-valid");
+        buyer.classList.add("is-valid");
     }
 
-    if (shipAddress.value === "") {
-
-        shipAddressValidationMessage.innerText = "ShipAddress is requaired";
-        shipAddress.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipAddress.classList.add("is-valid");
-    }
-
-    if (shipCity.value === "") {
-
-        shipCityValidationMessage.innerText = "ShipCity is requaired";
-        shipCity.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipCity.classList.add("is-valid");
-    }
-
-    if (shipCountry.value === "") {
-
-        shipCountryValidationMessage.innerText = "ShipCountry is requaired";
-        shipCountry.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipCountry.classList.add("is-valid");
-    }
-
-    if (shipTel.value === "") {
-
-        shipTelValidationMessage.innerText = "ShipTel is requaired";
-        shipTel.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipTel.classList.add("is-valid");
-    }
     return isValidDate;
 }
 

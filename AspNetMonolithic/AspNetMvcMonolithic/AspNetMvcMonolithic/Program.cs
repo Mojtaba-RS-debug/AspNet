@@ -21,6 +21,10 @@ builder.Services.AddScoped<IProductApplicationService, ProductApplicationService
 builder.Services.AddScoped<ICustomerApplicationService, CustomerApplicationService>();
 builder.Services.AddScoped<IOrderApplicationService, OrderApplicationService>();
 
+builder.Services.AddDbContext<ProjectDbContext>(
+    options => options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnectionString")
+        ));
 
 var app = builder.Build();
 

@@ -1,7 +1,9 @@
-﻿using AspNetMvcMonolithic.Frameworks;
+﻿using AspNetMvcMonolithic.ApplicationServices.Dtos.OrderDtos;
+using AspNetMvcMonolithic.Frameworks;
 using AspNetMvcMonolithic.Frameworks.ResponsFrameworks;
 using AspNetMvcMonolithic.Frameworks.ResponsFrameworks.Contracts;
 using AspNetMvcMonolithic.Models.DomainModels.CustomerAggregats;
+using AspNetMvcMonolithic.Models.DomainModels.OrderAggregats;
 using AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats;
 using AspNetMvcMonolithic.Models.DomainModels.ProductAggregats;
 using AspNetMvcMonolithic.Models.Services.Contracts;
@@ -26,23 +28,23 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         #endregion
 
         #region [- Delete() -]
-        public async Task<IResponse<Order>> Delete(Order order)
+        public async Task<IResponse<OrderHeader>> Delete(OrderHeader orderHeader)
         {
             try
             {
-                if (order == null)
+                if (orderHeader == null)
                 {
-                    return new Response<Order>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
+                    return new Response<OrderHeader>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
                 }
 
                 var jsonParam = new SqlParameter("@Id", System.Data.SqlDbType.UniqueIdentifier)
                 {
-                    Value = order.Id
+                    Value = orderHeader.Id
                 };
 
                 await _context.Database.ExecuteSqlRawAsync("EXEC dbo.usp_DeleteOrder @Id", jsonParam);
 
-                var respons = new Response<Order>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, order);
+                var respons = new Response<OrderHeader>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, orderHeader);
                 return respons;
             }
             catch (Exception e)
@@ -54,28 +56,24 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         #endregion
 
         #region [- Insert() -]
-        public async Task<IResponse<Order>> Insert(Order order)
+        public async Task<IResponse<OrderHeader>> Insert(OrderHeader orderHeader)
         {
             try
             {
-                if (order == null)
+                if (orderHeader == null)
                 {
-                    return new Response<Order>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
+                    return new Response<OrderHeader>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
                 }
 
                 var serialize = new
                 {
-                    Order = new
+                    OrderHeader = new
                     {
-                        order.CustomerId,
-                        order.OrderCode,
-                        order.ShipName,
-                        order.ShipAddress,
-                        order.ShipCity,
-                        order.ShipCountry,
-                        order.ShipTel,
+                        orderHeader.CustomerId,
+                        orderHeader.Seller,
+                        orderHeader.Buyer
                     },
-                    OrderDetail = order.OrderDetailList.Select(d => new
+                    OrderDetail = orderHeader.OrderDetails.Select(d => new
                     {
                         ProductID = d.ProductId,
                         d.UnitPrice,
@@ -94,7 +92,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
 
                 await _context.Database.ExecuteSqlRawAsync("EXEC dbo.usp_SaveOrder @OrderJson", jsonParam);
 
-                var respons = new Response<Order>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, order);
+                var respons = new Response<OrderHeader>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, orderHeader);
                 return respons;
             }
             catch (Exception e)
@@ -108,29 +106,25 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         #endregion
 
         #region [- Update() -]
-        public async Task<IResponse<Order>> Update(Order order)
+        public async Task<IResponse<OrderHeader>> Update(OrderHeader orderHeader)
         {
             try
             {
-                if (order == null)
+                if (orderHeader == null)
                 {
-                    return new Response<Order>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
+                    return new Response<OrderHeader>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
                 }
 
                 var serialize = new
                 {
-                    Order = new
+                    OrderHeader = new
                     {
-                        order.Id,
-                        order.CustomerId,
-                        order.OrderCode,
-                        order.ShipName,
-                        order.ShipAddress,
-                        order.ShipCity,
-                        order.ShipCountry,
-                        order.ShipTel,
+                        orderHeader.Id,
+                        orderHeader.CustomerId,
+                        orderHeader.Seller,
+                        orderHeader.Buyer
                     },
-                    OrderDetail = order.OrderDetailList.Select(d => new
+                    OrderDetail = orderHeader.OrderDetails.Select(d => new
                     {
                         ProductID = d.ProductId,
                         d.UnitPrice,
@@ -149,7 +143,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
 
                 await _context.Database.ExecuteSqlRawAsync("EXEC dbo.usp_UpdateOrder @OrderJson", jsonParam);
 
-                var respons = new Response<Order>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, order);
+                var respons = new Response<OrderHeader>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, orderHeader);
                 return respons;
             }
             catch (Exception e)
@@ -160,20 +154,28 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         }
         #endregion
 
-        #region [- SelectById() -]
-        public async Task<IResponse<IEnumerable<Order>>> SelectById(Guid id)
+        #region [- SelectByCustomerId() -]
+        public async Task<IResponse<IEnumerable<OrderHeader>>> SelectByCustomerId(OrderHeader orderHeader)
         {
-            var orders = await _context.Orders
-            .Include(o => o.OrderDetailList) // واکشی جزئیات هر سفارش
-            .ThenInclude(od => od.Product) // اگر می‌خواهید نام محصول را هم داشته باشید
-            .Where(o => o.CustomerId == id)
-            .OrderByDescending(o => o.OrderDate) // جدیدترین‌ها اول باشند
-            .AsNoTracking()
-            .ToListAsync();
+            try
+            {
+                var orders = await _context.Set<OrderHeader>()
+                .AsNoTracking()
+                .Include(o => o.OrderDetails) 
+                .ThenInclude(od => od.Product) 
+                .Where(o => o.CustomerId == orderHeader.CustomerId)
+                .ToListAsync();
 
-            return orders is null ?
-                     new Response<IEnumerable<Order>>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null) :
-                     new Response<IEnumerable<Order>>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, orders);
+                return orders is null ?
+                         new Response<IEnumerable<OrderHeader>>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null) :
+                         new Response<IEnumerable<OrderHeader>>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, orders);
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+            
         } 
         #endregion
     }

@@ -4,6 +4,6 @@ namespace AspNetMvcMonolithic.ApplicationServices.Dtos.OrderDtos
 {
     public class GetAllOrderDto
     {
-        public List<GetOrderDto> GetAllOrderDtosList { get; set; }
+        public List<GetOrderDto> GetOrderDtos { get; set; }
     }
 }

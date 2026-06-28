@@ -6,13 +6,9 @@ namespace AspNetMvcMonolithic.ApplicationServices.Dtos.OrderDtos
     public class PostOrderDto
     {
         public Guid CustomerId { get; set; }
-        public string OrderCode { get; set; }
-        public string ShipName { get; set; }
-        public string ShipAddress { get; set; }
-        public string ShipCity { get; set; }
-        public string ShipCountry { get; set; }
-        public string ShipTel { get; set; }
+        public string Seller { get; set; }
+        public string Buyer { get; set; }
 
-        public List<PostOrderDetailDto> OrderDetaillist { get; set; } = new List<PostOrderDetailDto>();
+        public List<PostOrderDetailDto> PostOrderDetailDtos { get; set; } = new List<PostOrderDetailDto>();
     }
 }

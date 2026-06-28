@@ -6,7 +6,7 @@
 
 <form id="form" class="needs-validation">
     <div class="row form-groups" id="panelBar">
-        <input class="btn btn-success col-sm-1 m-2" type="button" id="btnAdd" value="NewOrder" />
+        <input class="btn btn-success col-sm-1 m-2" type="button" id="btnAdd" value="Add" />
         <input class="btn btn-warning col-sm-1 m-2" type="button" id="btnEdit" value="Edit" disabled />
         <input class="btn btn-danger col-sm-auto m-2" type="button" id="btnDelete" value="Delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" disabled>
         <input class="btn btn-secondary col-sm-1 m-2" type="button" id="btnRefresh" value="Refresh" />
@@ -17,48 +17,21 @@
         <div>
             <div class="row">
                 <div class="col">
-                    <label class="fw-bold">OrderCode</label>
+                    <label class="fw-bold">Seller</label>
                 </div>
                 <div class="col">
-                    <label class="fw-bold">ShipName</label>
-                </div>
-                <div class="col">
-                    <label class="fw-bold">ShipAddress</label>
-                </div>
-                <div class="col">
-                    <label class="fw-bold">ShipCity</label>
-                </div>
-                <div class="col">
-                    <label class="fw-bold">ShipCountry</label>
-                </div>
-                <div class="col">
-                    <label class="fw-bold">ShipTel</label>
+                    <label class="fw-bold">Buyer</label>
                 </div>
             </div>
+
             <div class="row">
                 <div class="col">
-                    <input id="orderCode" type="text" class="form-control" placeholder="OrderCode ..." autocomplete="off" />
-                    <div id="orderCodeValidationMessage" class="invalid-tooltip"></div>
+                    <input id="seller" type="text" class="form-control" placeholder="Seller ..." autocomplete="off" />
+                    <div id="sellerValidationMessage" class="invalid-tooltip"></div>
                 </div>
                 <div class="col">
-                    <input id="shipName" type="text" class="form-control" placeholder="ShipName ..." autocomplete="off" />
-                    <div id="shipNameValidationMessage" class="invalid-tooltip"></div>
-                </div>
-                <div class="col">
-                    <input id="shipAddress" type="text" class="form-control" placeholder="ShipAddress ..." autocomplete="off" />
-                    <div id="shipAddressValidationMessage" class="invalid-tooltip"></div>
-                </div>
-                <div class="col">
-                    <input id="shipCity" type="text" class="form-control" placeholder="ShipCity ..." autocomplete="off" />
-                    <div id="shipCityValidationMessage" class="invalid-tooltip"></div>
-                </div>
-                <div class="col">
-                    <input id="shipCountry" type="text" class="form-control" placeholder="ShipCountry ..." autocomplete="off" />
-                    <div id="shipCountryValidationMessage" class="invalid-tooltip"></div>
-                </div>
-                <div class="col">
-                    <input id="shipTel" type="text" class="form-control" placeholder="ShipTel ..." autocomplete="off" />
-                    <div id="shipTelValidationMessage" class="invalid-tooltip"></div>
+                    <input id="buyer" type="text" class="form-control" placeholder="Buyer ..." autocomplete="off" />
+                    <div id="buyerValidationMessage" class="invalid-tooltip"></div>
                 </div>
             </div>
         </div>
@@ -68,6 +41,13 @@
 <div class="mt-5">
     <table id="productEditTable" class="table table-hover" style="border: 1px solid #f0f0f0 !important">
     </table>
+    <div>
+        <h4> TotalPrice:
+            <h3>
+                <div id="TotalPrice"></div>
+            </h3>
+        </h4>
+    </div>
 </div>
 
 <div class="mt-5">
@@ -78,25 +58,10 @@
                     <input type="checkbox" class="form-check-input" id="selectAll">
                 </th>
                 <th>
-                    OrderCode
+                    Seller
                 </th>
                 <th>
-                    OrderDate
-                </th>
-                <th>
-                    ShipName
-                </th>
-                <th>
-                    ShipAddress
-                </th>
-                <th>
-                    ShipCity
-                </th>
-                <th>
-                    ShipCountry
-                </th>
-                <th>
-                    ShipTel
+                    Buyer
                 </th>
                 <th></th>
             </tr>

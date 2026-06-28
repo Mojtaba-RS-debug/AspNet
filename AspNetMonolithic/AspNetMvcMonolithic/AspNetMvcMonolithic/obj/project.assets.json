@@ -4717,11 +4717,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\MRSAspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic.csproj",
+      "projectUniqueName": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\AspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic.csproj",
       "projectName": "AspNetMvcMonolithic",
-      "projectPath": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\MRSAspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic.csproj",
+      "projectPath": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\AspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic.csproj",
       "packagesPath": "C:\\Users\\Mojtaba_RS\\.nuget\\packages\\",
-      "outputPath": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\MRSAspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\obj\\",
+      "outputPath": "H:\\FullStackDeveloper\\Projects\\AspNetMonolithic+js+MasterDetail\\AspNetMonolithic\\AspNetMvcMonolithic\\AspNetMvcMonolithic\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

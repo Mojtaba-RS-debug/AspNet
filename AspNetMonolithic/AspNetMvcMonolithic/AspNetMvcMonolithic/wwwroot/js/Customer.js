@@ -46,10 +46,8 @@ const inDeleteConfirmModalId = document.getElementById("inDeleteConfirmModalId")
 //Functionalties
 let selectRowList = [];
 let selectCount = 0;
-let isEdited = false;
-orderDetail = []
-localStorage.setItem('isEdited', isEdited);
-localStorage.setItem('orderDetail', orderDetail);
+haveProduct = false;
+localStorage.setItem('haveProduct', haveProduct);
 
 //Base URL from fetch request
 const baseURL = "https://localhost:7126/Customer";

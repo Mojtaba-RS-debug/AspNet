@@ -7,27 +7,26 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        DECLARE @NewOrderId UNIQUEIDENTIFIER = NEWID();
-        DECLARE @NewDate DATETIME2 = GETDATE();
+        DECLARE @ActualOrderId UNIQUEIDENTIFIER;
+        DECLARE @InsertedOrderId TABLE (OrderId UNIQUEIDENTIFIER);
         DECLARE @DefaultIsDeleted bit = 0;
 
-        INSERT INTO Orders (Id, CustomerId, OrderCode, OrderDate, ShipName, ShipAddress,ShipCity,ShipCountry, ShipTel, IsDeleted)
+        INSERT INTO OrderHeader(Id, CustomerId, Seller, Buyer,IsDeleted)
+        OUTPUT INSERTED.Id INTO @InsertedOrderId
         SELECT 
-            @NewOrderId, CustomerId, OrderCode, @NewDate, ShipName, ShipAddress,ShipCity,ShipCountry, ShipTel, @DefaultIsDeleted
-        FROM OPENJSON(@OrderJson, '$.Order') 
+            NEWID(), CustomerId, Seller, Buyer,@DefaultIsDeleted
+        FROM OPENJSON(@OrderJson, '$.OrderHeader') 
         WITH (
             CustomerId UNIQUEIDENTIFIER,
-            OrderCode NVARCHAR(MAX),
-            ShipName NVARCHAR(MAX),
-            ShipAddress NVARCHAR(MAX),
-            ShipCity NVARCHAR(MAX),
-            ShipCountry NVARCHAR(MAX),
-            ShipTel NVARCHAR(MAX)
+            Seller NVARCHAR(MAX),
+            Buyer NVARCHAR(MAX)
         );
 
-        INSERT INTO OrderDetails (Id, OrderId, ProductId, UnitPrice, Quantity, Discount)
+        SELECT TOP 1 @ActualOrderId = OrderId FROM @InsertedOrderId;
+
+        INSERT INTO OrderDetail (Id, OrderHeaderId, ProductId, UnitPrice, Quantity, Discount)
         SELECT 
-            NEWID(), @NewOrderId, ProductID, UnitPrice, Quantity, Discount
+            NEWID(), @ActualOrderId, ProductID, UnitPrice, Quantity, Discount
         FROM OPENJSON(@OrderJson, '$.OrderDetail')
         WITH (
             ProductID UNIQUEIDENTIFIER, 
@@ -47,27 +46,17 @@ BEGIN
 END
 GO
 DECLARE @json NVARCHAR(MAX) = N'{
-  "Order": {
-    "CustomerId": "6a57e401-4d4d-47b1-0019-08dec0b615b6",
-    "OrderCode": "ORD-1001",
-    "ShipName": "Test Name",
-    "ShipAddress": "Test Address",
-    "ShipCity": "Tehran",
-    "ShipCountry": "Iran",
-    "ShipTel": "02112345678"
+  "OrderHeader": {
+    "CustomerId": "570014ca-ce46-4328-09e3-08ded421cb9d",
+    "Seller": "M",
+    "Buyer": "A"
   },
   "OrderDetail": [
     {
-      "ProductID": "2d9b0456-6c92-48d0-ab0f-a7f5314caa29",
-      "UnitPrice": 45000000.00,
-      "Quantity": 10,
-      "Discount": 0.00
-    },
-    {
-      "ProductID": "c189f370-7d6f-4f4a-87ae-6b262b517963",
-      "UnitPrice": 12500000.00,
+      "ProductID": "c2293a98-368b-4900-8463-9bd37378a997",
+      "UnitPrice": 3200000.00,
       "Quantity": 5,
-      "Discount": 500000.00
+      "Discount": 10
     }
   ]
 }';
@@ -100,48 +89,38 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. استخراج اطلاعات اصلی سفارش از جیسون
-        DECLARE @OrderId UNIQUEIDENTIFIER;
+        DECLARE @OrderHeaderId UNIQUEIDENTIFIER;
         
-        SELECT @OrderId = Id 
-        FROM OPENJSON(@OrderJson, '$.Order') 
+        SELECT @OrderHeaderId = Id 
+        FROM OPENJSON(@OrderJson, '$.OrderHeader') 
         WITH (Id UNIQUEIDENTIFIER);
 
-        IF @OrderId IS NULL
+        IF @OrderHeaderId IS NULL
         BEGIN
             RAISERROR('OrderId جهت آپدیت یافت نشد.', 16, 1);
         END
 
-        -- 2. بروزرسانی جدول اصلی (Orders)
         UPDATE O
         SET 
             O.CustomerId = J.CustomerId,
-            O.OrderCode = J.OrderCode,
-            O.ShipName = J.ShipName,
-            O.ShipAddress = J.ShipAddress,
-            O.ShipCity = J.ShipCity,
-            O.ShipCountry = J.ShipCountry,
-            O.ShipTel = J.ShipTel
-            -- فیلد تاریخ معمولا در آپدیت تغییر نمی‌کند مگر نیاز باشد
-        FROM Orders O
-        INNER JOIN OPENJSON(@OrderJson, '$.Order')
+            O.Seller = J.Seller,
+            O.Buyer = J.Buyer
+
+        FROM OrderHeader O
+        INNER JOIN OPENJSON(@OrderJson, '$.OrderHeader')
         WITH (
             CustomerId UNIQUEIDENTIFIER,
-            OrderCode NVARCHAR(MAX),
-            ShipName NVARCHAR(MAX),
-            ShipAddress NVARCHAR(MAX),
-            ShipCity NVARCHAR(MAX),
-            ShipCountry NVARCHAR(MAX),
-            ShipTel NVARCHAR(MAX)
-        ) J ON O.Id = @OrderId;
+            Seller NVARCHAR(MAX),
+            Buyer NVARCHAR(MAX)
+        ) J ON O.Id = @OrderHeaderId;
 
         -- 3. حذف جزئیات قبلی (OrderDetails)
-        DELETE FROM OrderDetails WHERE OrderId = @OrderId;
+        DELETE FROM OrderDetail WHERE OrderHeaderId = @OrderHeaderId;
 
         -- 4. درج جزئیات جدید
-        INSERT INTO OrderDetails (Id, OrderId, ProductId, UnitPrice, Quantity, Discount)
+        INSERT INTO OrderDetail (Id, OrderHeaderId, ProductId, UnitPrice, Quantity, Discount)
         SELECT 
-            NEWID(), @OrderId, ProductID, UnitPrice, Quantity, Discount
+            NEWID(), @OrderHeaderId, ProductID, UnitPrice, Quantity, Discount
         FROM OPENJSON(@OrderJson, '$.OrderDetail')
         WITH (
             ProductID UNIQUEIDENTIFIER, 
@@ -163,22 +142,18 @@ BEGIN
 END
 GO
 DECLARE @json NVARCHAR(MAX) = N'{
-  "Order": {
-    "Id": "0B72D8FD-3DA0-4A12-88DF-ED9B86175395",
-    "CustomerId": "6a57e401-4d4d-47b1-0019-08dec0b615b6",
-    "OrderCode": "ORD-1001",
-    "ShipName": "Test UpdateName",
-    "ShipAddress": "Test Address",
-    "ShipCity": "Tehran",
-    "ShipCountry": "Iran",
-    "ShipTel": "02112345678"
+  "OrderHeader": {
+    "Id": "6741f456-991d-4551-9c1b-23d15fc904a3",
+    "CustomerId": "570014ca-ce46-4328-09e3-08ded421cb9d",
+    "Seller": "Test",
+    "Buyer": "Test"
   },
   "OrderDetail": [
     {
-      "ProductID": "2d9b0456-6c92-48d0-ab0f-a7f5314caa29",
-      "UnitPrice": 45000000.00,
+      "ProductID": "8dbf4e69-de82-4e8c-a2e2-c9f41cc2a6b7",
+      "UnitPrice": 8500000.00,
       "Quantity": 10,
-      "Discount": 0.00
+      "Discount": 0
     }
   ]
 }';
@@ -194,7 +169,7 @@ GO
 
 --DELETE
 CREATE OR ALTER PROCEDURE [dbo].[usp_DeleteOrder]
-    @OrderId UNIQUEIDENTIFIER
+    @OrderHeaderId UNIQUEIDENTIFIER
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -206,8 +181,8 @@ BEGIN
         SET 
             o.IsDeleted = 1
 
-        FROM Orders O
-        WHERE Id = @OrderId;
+        FROM OrderHeader O
+        WHERE Id = @OrderHeaderId;
 
 
         COMMIT TRANSACTION;
@@ -221,6 +196,6 @@ BEGIN
     END CATCH
 END
 GO
-EXEC dbo.usp_DeleteOrder @OrderId = '0B72D8FD-3DA0-4A12-88DF-ED9B86175395';
+EXEC dbo.usp_DeleteOrder @OrderHeaderId = '0B72D8FD-3DA0-4A12-88DF-ED9B86175395';
 
 

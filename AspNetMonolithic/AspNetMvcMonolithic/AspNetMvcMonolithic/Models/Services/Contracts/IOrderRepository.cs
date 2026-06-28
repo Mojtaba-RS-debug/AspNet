@@ -6,9 +6,9 @@ namespace AspNetMvcMonolithic.Models.Services.Contracts
 {
     public interface IOrderRepository
     {
-        Task<IResponse<Order>> Insert(Order order);
-        Task<IResponse<Order>> Update(Order order);
-        Task<IResponse<Order>> Delete(Order order);
-        Task<IResponse<IEnumerable<Order>>> SelectById(Guid id);
+        Task<IResponse<OrderHeader>> Insert(OrderHeader orderHeader);
+        Task<IResponse<OrderHeader>> Update(OrderHeader orderHeader);
+        Task<IResponse<OrderHeader>> Delete(OrderHeader orderHeader);
+        Task<IResponse<IEnumerable<OrderHeader>>> SelectByCustomerId(OrderHeader orderHeader);
     }
 }

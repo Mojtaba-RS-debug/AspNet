@@ -28,7 +28,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         {
             try
             {
-                var delete = _context.Customers.FirstOrDefault(p => p.Id == customer.Id);
+                var delete = _context.Set<Customer>().FirstOrDefault(p => p.Id == customer.Id);
                 if (delete == null)
                 {
                     return new Response<Customer>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
@@ -57,7 +57,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
                     return new Response<Customer>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
                 }
 
-                await _context.Customers.AddAsync(customer);
+                await _context.Set<Customer>().AddAsync(customer);
                 await _context.SaveChangesAsync();
                 var respons = new Response<Customer>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, customer);
                 return respons;
@@ -77,7 +77,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
             try
             {
                 
-                var customer = await _context.Customers.AsNoTracking().ToListAsync();
+                var customer = await _context.Set<Customer>().AsNoTracking().ToListAsync();
                 return customer is null ?
                      new Response<IEnumerable<Customer>>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null) :
                      new Response<IEnumerable<Customer>>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, customer);
@@ -100,7 +100,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
                 {
                     return new Response<Customer>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
                 }
-                _context.Customers.Update(customer);
+                _context.Set<Customer>().Update(customer);
                 await _context.SaveChangesAsync();
                 var respons = new Response<Customer>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, customer);
                 return respons;
