@@ -1,10 +1,11 @@
 ﻿
 
 using AspNetMvcMonolithic.Models.DomainModels.OrderAggregats;
+using AspNetMvcMonolithic.Models.Frameworks;
 
 namespace AspNetMvcMonolithic.Models.DomainModels.ProductAggregats
 {
-    public class Product
+    public class Product : IDbSetEntity
     {
         public Guid Id { get; set; }
         public string Code { get; set; }
@@ -14,11 +15,5 @@ namespace AspNetMvcMonolithic.Models.DomainModels.ProductAggregats
         public byte Discount { get; set; }
         public string RecordDescription { get; set; }
         public bool IsDeleted { get; set; }
-
-        public ICollection<OrderDetail> OrderDetails { get; set; }
-
-       
-
-
     }
 }

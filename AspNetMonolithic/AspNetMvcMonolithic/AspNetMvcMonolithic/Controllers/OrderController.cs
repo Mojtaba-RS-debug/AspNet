@@ -6,6 +6,7 @@ using AspNetMvcMonolithic.ApplicationServices.Services.Contracts;
 using AspNetMvcMonolithic.Controllers.ViewModel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace AspNetMvcMonolithic.Controllers
 {
@@ -30,20 +31,10 @@ namespace AspNetMvcMonolithic.Controllers
         }
         #endregion
 
-        #region [- Index() -]
-        public async Task<IActionResult> Index()
-        {
-
-            return View();
-        }
-        #endregion
-
         #region [- Post() -]
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] PostOrderDto postOrderDto)
         {
-
-            Guard_ProductService();
             if (ModelState.IsValid)
             {
                 var product = await _orderApplicationService.Post(postOrderDto);
@@ -60,8 +51,6 @@ namespace AspNetMvcMonolithic.Controllers
         [HttpPost]
         public async Task<IActionResult> Put([FromBody] PutOrderDto putOrderDto)
         {
-
-            Guard_ProductService();
 
             if (ModelState.IsValid)
             {
@@ -98,7 +87,6 @@ namespace AspNetMvcMonolithic.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete([FromBody] DeleteOrderDto deleteOrderDto)
         {
-            Guard_ProductService();
             if (deleteOrderDto != null)
             {
                 await _orderApplicationService.Delete(deleteOrderDto);
@@ -108,16 +96,16 @@ namespace AspNetMvcMonolithic.Controllers
         }
         #endregion
 
-        #region [- GetAll() -]
-        public async Task<IActionResult> GetAll(Guid id)
+        #region [- GetByCustomerId() -]
+        public async Task<IActionResult> GetByCustomerId([FromBody]PostCustomerId postCustomerId)
         {
-            if (id == Guid.Empty)
+            if (postCustomerId.CustomerId == Guid.Empty)
             {
                 return NotFound();
             }
-
-            var getAllRespons = await _orderApplicationService.SelectById(id);
-            var respons = getAllRespons.Value.GetAllOrderDtosList;
+            Console.WriteLine("C");
+            var getAllRespons = await _orderApplicationService.GetByCustomerId(postCustomerId);
+            var respons = getAllRespons.Value.GetOrderDtos;
 
             if (respons == null)
             {
@@ -136,15 +124,5 @@ namespace AspNetMvcMonolithic.Controllers
         } 
         #endregion
 
-        #region [- Gurd_ProductService() -]
-        public ObjectResult Guard_ProductService()
-        {
-            if (_orderApplicationService == null)
-            {
-                return Problem($"{nameof(_orderApplicationService)} is null");
-            }
-            return null;
-        }
-        #endregion
     }
 }

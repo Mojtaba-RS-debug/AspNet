@@ -8,6 +8,7 @@ using AspNetMvcMonolithic.Models.DomainModels.OrderAggregats;
 using AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats;
 using AspNetMvcMonolithic.Models.Services.Contracts;
 using AspNetMvcMonolithic.Models.Services.Repositories;
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 
 namespace AspNetMvcMonolithic.ApplicationServices.Services
@@ -35,17 +36,13 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
                 return new Response<PostOrderDto>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
             }
 
-            var order = new Order()
+            var order = new OrderHeader()
             {
                 CustomerId = postOrderDto.CustomerId,
-                OrderCode = postOrderDto.OrderCode,
-                ShipName = postOrderDto.ShipName,
-                ShipAddress = postOrderDto.ShipAddress,
-                ShipCity = postOrderDto.ShipCity,
-                ShipCountry = postOrderDto.ShipCountry,
-                ShipTel = postOrderDto.ShipTel,
+                Seller = postOrderDto.Seller,
+                Buyer = postOrderDto.Buyer,
 
-                OrderDetailList = postOrderDto.OrderDetaillist.Select(od => new OrderDetail
+                OrderDetails = postOrderDto.PostOrderDetailDtos.Select(od => new OrderDetail
                 {
                     ProductId = od.ProductId,
                     UnitPrice = od.UnitPrice,
@@ -72,18 +69,14 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
                 return new Response<PutOrderDto>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
             }
 
-            var order = new Order()
+            var order = new OrderHeader()
             {
                 Id = putOrderDto.Id,
                 CustomerId = putOrderDto.CustomerId,
-                OrderCode = putOrderDto.OrderCode,
-                ShipName = putOrderDto.ShipName,
-                ShipAddress = putOrderDto.ShipAddress,
-                ShipCity = putOrderDto.ShipCity,
-                ShipCountry = putOrderDto.ShipCountry,
-                ShipTel = putOrderDto.ShipTel,
+                Seller = putOrderDto.Seller,
+                Buyer = putOrderDto.Buyer,
 
-                OrderDetailList = putOrderDto.OrderDetaillist.Select(od => new OrderDetail
+                OrderDetails = putOrderDto.PutOrderDetailDtos.Select(od => new OrderDetail
                 {
                     ProductId = od.ProductId,
                     UnitPrice = od.UnitPrice,
@@ -91,6 +84,7 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
                     Discount = od.Discount
                 }).ToList()
             };
+
 
             var update = await _orderRepository.Update(order);
             if (!update.IsSuccessfull)
@@ -110,7 +104,7 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
                 return new Response<DeleteOrderDto>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null);
             }
 
-            var order = new Order()
+            var order = new OrderHeader()
             {
                 Id = deleteOrderDto.Id
             };
@@ -125,12 +119,16 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
         }
         #endregion
 
-        #region [- SelectById() -]
-        public async Task<IResponse<GetAllOrderDto>> SelectById(Guid id)
+        #region [- GetByCustomerId() -]
+        public async Task<IResponse<GetAllOrderDto>> GetByCustomerId(PostCustomerId postCustomerId)
         {
-            try
-            {
-                var order = await _orderRepository.SelectById(id);
+
+                var customerID = new OrderHeader()
+                {
+                    CustomerId = postCustomerId.CustomerId
+                };
+
+                var order = await _orderRepository.SelectByCustomerId(customerID);
 
                 if (order is null)
                 {
@@ -141,25 +139,20 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
                     return new Response<GetAllOrderDto>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.Error, null);
                 }
 
-                var Orders = new GetAllOrderDto() { GetAllOrderDtosList = new List<GetOrderDto>() };
+                var Orders = new GetAllOrderDto() { GetOrderDtos = new List<GetOrderDto>() };
                 foreach (var item in order.Value)
                 {
                     var GetById = new GetOrderDto()
                     {
                         Id = item.Id,
                         CustomerId = item.CustomerId,
-                        OrderCode = item.OrderCode,
-                        OrderDate = item.OrderDate,
-                        ShipName = item.ShipName,
-                        ShipAddress = item.ShipAddress,
-                        ShipCity = item.ShipCity,
-                        ShipCountry = item.ShipCountry,
-                        ShipTel = item.ShipTel,
+                        Seller = item.Seller,
+                        Buyer = item.Buyer,
 
-                        OrderDetaillist = item.OrderDetailList.Select(od => new GetOrderDetailDto
+                        GetOrderDetailDtos = item.OrderDetails.Select(od => new GetOrderDetailDto
                         {
                             Id = od.Id,
-                            OrderId = od.OrderId,
+                            OrderId = od.OrderHeaderId,
                             ProductId = od.ProductId,
                             Title = od.Product?.Title ?? "Indefinite",
                             UnitPrice = od.UnitPrice,
@@ -171,17 +164,11 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services
 
                     };
 
-                    Orders.GetAllOrderDtosList.Add(GetById);
+                    Orders.GetOrderDtos.Add(GetById);
 
                 }
                 var respons = new Response<GetAllOrderDto>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, Orders);
                 return respons;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                throw;
-            }
             
         } 
         #endregion

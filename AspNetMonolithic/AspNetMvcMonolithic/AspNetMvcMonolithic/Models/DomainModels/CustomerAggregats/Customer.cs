@@ -1,6 +1,9 @@
-﻿namespace AspNetMvcMonolithic.Models.DomainModels.CustomerAggregats
+﻿using AspNetMvcMonolithic.Models.Frameworks;
+
+namespace AspNetMvcMonolithic.Models.DomainModels.CustomerAggregats
 {
-    public class Customer
+    public class Customer :  IDbSetEntity
+
     {
         public Guid Id { get; set; }
         public string FirstName { get; set; }

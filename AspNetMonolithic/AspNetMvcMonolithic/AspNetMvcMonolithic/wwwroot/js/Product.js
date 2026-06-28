@@ -149,9 +149,9 @@ const GetProductForOrder = event => {
         localStorage.setItem('orderDetail', JSON.stringify(getProductForOrderList));
 
 
-        const isEdited = localStorage.getItem('isEdited');
+        const haveProduct = localStorage.getItem('haveProduct');
         
-        if (isEdited == "true") {
+        if (haveProduct == "true") {
 
             window.location.href = '/Order/ShowOrders';
         } else {

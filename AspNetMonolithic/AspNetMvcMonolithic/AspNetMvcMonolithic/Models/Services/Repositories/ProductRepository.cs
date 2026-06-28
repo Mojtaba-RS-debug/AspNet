@@ -26,7 +26,7 @@ namespace AspNetMvcMonolithic.Models.Services.Repositories
         {
             try
             {
-                var product = await _context.Products.AsNoTracking().ToListAsync();
+                var product = await _context.Set<Product>().AsNoTracking().ToListAsync();
                 return product is null ?
                      new Response<IEnumerable<Product>>(false, HttpStatusCode.UnprocessableContent, ResponseMessage.NullInput, null) :
                      new Response<IEnumerable<Product>>(true, HttpStatusCode.OK, ResponseMessage.SuccessfullOperation, product);

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AspNetMvcMonolithic.Migrations
 {
     [DbContext(typeof(ProjectDbContext))]
-    [Migration("20260610104737_SecondMigration")]
-    partial class SecondMigration
+    [Migration("20260627075328_FirstMigration")]
+    partial class FirstMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -70,7 +70,7 @@ namespace AspNetMvcMonolithic.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customer", (string)null);
                 });
 
             modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderAggregats.OrderDetail", b =>
@@ -82,7 +82,7 @@ namespace AspNetMvcMonolithic.Migrations
                     b.Property<byte>("Discount")
                         .HasColumnType("tinyint");
 
-                    b.Property<Guid>("OrderId")
+                    b.Property<Guid>("OrderHeaderId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ProductId")
@@ -96,18 +96,22 @@ namespace AspNetMvcMonolithic.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId");
+                    b.HasIndex("OrderHeaderId");
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("OrderDetails");
+                    b.ToTable("OrderDetail", (string)null);
                 });
 
-            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.Order", b =>
+            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.OrderHeader", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Buyer")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
@@ -117,32 +121,7 @@ namespace AspNetMvcMonolithic.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<string>("OrderCode")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("OrderDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ShipAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ShipCity")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ShipCountry")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ShipName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ShipTel")
+                    b.Property<string>("Seller")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -150,7 +129,7 @@ namespace AspNetMvcMonolithic.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("OrderHeader", (string)null);
                 });
 
             modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.ProductAggregats.Product", b =>
@@ -189,29 +168,29 @@ namespace AspNetMvcMonolithic.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Products");
+                    b.ToTable("Product", (string)null);
                 });
 
             modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderAggregats.OrderDetail", b =>
                 {
-                    b.HasOne("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.Order", "Order")
-                        .WithMany("OrderDetailList")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.OrderHeader", "OrderHeader")
+                        .WithMany("OrderDetails")
+                        .HasForeignKey("OrderHeaderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("AspNetMvcMonolithic.Models.DomainModels.ProductAggregats.Product", "Product")
-                        .WithMany("OrderDetails")
+                        .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Order");
+                    b.Navigation("OrderHeader");
 
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.Order", b =>
+            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.OrderHeader", b =>
                 {
                     b.HasOne("AspNetMvcMonolithic.Models.DomainModels.CustomerAggregats.Customer", "Customer")
                         .WithMany()
@@ -222,12 +201,7 @@ namespace AspNetMvcMonolithic.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.Order", b =>
-                {
-                    b.Navigation("OrderDetailList");
-                });
-
-            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.ProductAggregats.Product", b =>
+            modelBuilder.Entity("AspNetMvcMonolithic.Models.DomainModels.OrderHeaderAggregats.OrderHeader", b =>
                 {
                     b.Navigation("OrderDetails");
                 });

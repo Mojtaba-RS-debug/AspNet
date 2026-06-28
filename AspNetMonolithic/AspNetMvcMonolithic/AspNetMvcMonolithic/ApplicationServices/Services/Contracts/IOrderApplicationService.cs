@@ -10,6 +10,6 @@ namespace AspNetMvcMonolithic.ApplicationServices.Services.Contracts
         Task<IResponse<PostOrderDto>> Post(PostOrderDto postOrderDto);
         Task<IResponse<PutOrderDto>> Put(PutOrderDto putOrderDto);
         Task<IResponse<DeleteOrderDto>> Delete(DeleteOrderDto deleteOrderDto);
-        Task<IResponse<GetAllOrderDto>> SelectById(Guid id);
+        Task<IResponse<GetAllOrderDto>> GetByCustomerId(PostCustomerId PostCustomerId);
     }
 }

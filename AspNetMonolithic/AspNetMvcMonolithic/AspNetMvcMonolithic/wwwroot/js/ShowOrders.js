@@ -11,26 +11,19 @@ const btnDeleteConfirm = document.getElementById("btnDeleteConfirm");
 
 //Inputs
 const id = document.getElementById("id");
-const orderCode = document.getElementById("orderCode");
-const shipName = document.getElementById("shipName");
-const shipAddress = document.getElementById("shipAddress");
-const shipCity = document.getElementById("shipCity");
-const shipCountry = document.getElementById("shipCountry");
-const shipTel = document.getElementById("shipTel");
+const seller = document.getElementById("seller");
+const buyer = document.getElementById("buyer");
 
 //Validation Messages
-const orderCodeValidationMessage = document.getElementById("orderCodeValidationMessage");
-const shipNameValidationMessage = document.getElementById("shipNameValidationMessage");
-const shipAddressValidationMessage = document.getElementById("shipAddressValidationMessage");
-const shipCityValidationMessage = document.getElementById("shipCityValidationMessage");
-const shipCountryValidationMessage = document.getElementById("shipCountryValidationMessage");
-const shipTelValidationMessage = document.getElementById("shipTelValidationMessage");
+const sellerValidationMessage = document.getElementById("sellerValidationMessage");
+const buyerValidationMessage = document.getElementById("buyerValidationMessage");
 
 //Others
 const resultMessage = document.getElementById("resultMessage");
 const chkselectAll = document.getElementById("selectAll");
 const tbody = document.querySelector("tbody");
 const productEditTable = document.getElementById("productEditTable");
+const TotalPrice = document.getElementById("TotalPrice");
 
 //DeleteConfirmModal
 const deleteConfirmModal = document.getElementById("deleteConfirmModal");
@@ -44,7 +37,9 @@ const inDeleteConfirmModalId = document.getElementById("inDeleteConfirmModalId")
 //Functionalties
 let selectRowList = [];
 let selectCount = 0;
-let isEdited = localStorage.getItem('isEdited');
+let postPriceList = [];
+let html = "";
+let haveProduct = localStorage.getItem('haveProduct');
 
 //Base URL from fetch request
 const baseURL = "https://localhost:7126/Order";
@@ -56,8 +51,15 @@ let customerId = localStorage.getItem('customerId');
 const FetchData = async() => {
 
     try {
-
-        const response = await fetch(`${baseURL}/GetAll/${customerId}`);
+        const response = await fetch(`${baseURL}/GetByCustomerId`, {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json"
+        },
+            body: JSON.stringify({
+                CustomerId: customerId
+            })
+        });
 
         const dto = await response.json();
 
@@ -74,11 +76,13 @@ const ShowDate = async (dto) =>{
 
     chkselectAll.checked = false;
 
+    postPriceList = [];
+
     DeSelectAll();
 
     tbody.innerHTML = "";
 
-    let html = "";
+    html = "";
 
     dto.forEach(function (order) {
 
@@ -93,26 +97,11 @@ const ShowDate = async (dto) =>{
                            onClick="SelectRow(this);">
                   </td>
 
-                  <!-- Display OrderCode -->
-                  <td class="octd">${order.orderCode}</td>
+                  <!-- Display Seller -->
+                  <td class="std">${order.seller}</td>
 
-                  <!-- Display OrderDate -->
-                  <td class="odtd">${order.orderDate}</td>
-
-                  <!-- Display ShipName -->
-                  <td class="sntd">${order.shipName}</td>
-
-                  <!-- Display ShipAddress -->
-                  <td class="satd">${order.shipAddress}</td>
-
-                  <!-- Display ShipCity -->
-                  <td class="scitd">${order.shipCity}</td>
-
-                  <!-- Display ShipCountry -->
-                  <td class="scotd">${order.shipCountry}</td>
-
-                  <!-- Display ShipTel -->
-                  <td class="sttd">${order.shipTel}</td>
+                  <!-- Display Buyer -->
+                  <td class="btd">${order.buyer}</td>
 
                   <td>
                   <input id=btnConfirmDelete class="btn btn-outline-danger btn-sm" type="button" value="Delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"> 
@@ -128,7 +117,7 @@ const ShowDate = async (dto) =>{
                       <th>Discount</th>
                   </tr>`;
 
-        order.orderDetaillist.forEach(function (detail) {
+        order.getOrderDetailDtos.forEach(function (detail) {
             html += `
                     <tr class="detail-row" style="font-size: 0.85em;">
                         <td></td> <!-- ستون خالی -->
@@ -165,7 +154,7 @@ const ShowDate = async (dto) =>{
 
     for (const order of dto) {
 
-        let postPriceList = order.orderDetaillist.map(d => ({
+        let postPriceList = order.getOrderDetailDtos.map(d => ({
             UnitPrice: d.unitPrice,
             Quantity: d.quantity,
             Discount: d.discount
@@ -188,16 +177,97 @@ const ShowDate = async (dto) =>{
             el.innerText = data.total;
         }
     }
-    
 
-    if (isEdited == "true") {
-        ShowProductEdit();
+    html = "";
+
+    productEditTable.innerHTML = html;
+
+    html += `<thead  class="table-dark">
+                          <tr>
+                              <th>
+                                  Title
+                              </th>
+                              <th>
+                                  UnitPrice
+                              </th>
+                              <th>
+                                  Quantity
+                              </th>
+                              <th>
+                                  Discount
+                              </th>
+                          
+                          </tr>
+                    </thead>`;
+
+    html += `
+            
+    <button class="edit-btn"  onclick="AddProduct()">
+                         AddProduct
+                    </button><br>`;
+
+    productEditTable.innerHTML = html; 
+
+    html = "";
+
+    TotalPrice.innerHTML=html
+    
+    if (haveProduct == "true") {
+        ShowProduct();
     }
 }
 
-const Add= async(e) => {
+const Add = async (e) => {
 
-    window.location.href = '/Products/Index';
+
+    let isValidData = ValidateFormDate();
+
+    if (isValidData) {
+
+        const customerId = localStorage.getItem('customerId');
+        const orderDetail = JSON.parse(localStorage.getItem('orderDetail'));
+
+        let detail = orderDetail.map(item => {
+            return {
+                ProductId: item.Id,
+                UnitPrice: item.UnitPrice,
+                Quantity: item.Quantity,
+                Discount: item.Discount
+            };
+        });
+
+        let dto = {
+            Id: "",
+            CustomerId: customerId,
+            Seller: seller.value,
+            Buyer: buyer.value,
+
+            PostOrderDetailDtos: detail
+
+        }
+        console.log(dto);
+        const response = await fetch(`${baseURL}/Post`, {
+
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+            },
+            body: JSON.stringify(dto)
+
+        });
+        if (response.ok) {
+            haveProduct = false;
+            localStorage.setItem('haveProduct', haveProduct);
+            TriggerResultMessage("Operation Successful");
+            FetchData();
+
+        } else {
+            TriggerResultMessage("Operation Failed");
+        }
+
+    }
+
 }
 
 const Edit = async () => {
@@ -210,7 +280,7 @@ const Edit = async () => {
             const customerId = localStorage.getItem('customerId');
             let orderDetail = JSON.parse(localStorage.getItem('orderDetail'));
 
-            if (isEdited == "true") {
+            if (haveProduct == "true") {
 
                 let detail = orderDetail.map(item => {
                     return {
@@ -224,14 +294,10 @@ const Edit = async () => {
                 let dto = {
                     Id: id.value,
                     CustomerId: customerId,
-                    OrderCode: orderCode.value,
-                    ShipName: shipName.value,
-                    ShipAddress: shipAddress.value,
-                    ShipCity: shipCity.value,
-                    ShipCountry: shipCountry.value,
-                    ShipTel: shipTel.value,
+                    Seller: seller.value,
+                    Buyer: buyer.value,
 
-                    OrderDetaillist: detail
+                    PutOrderDetailDtos: detail
 
                 }
 
@@ -247,8 +313,8 @@ const Edit = async () => {
                 });
 
                 if (response.ok) {
-                    isEdited = false;
-                    localStorage.setItem('isEdited', isEdited);
+                    haveProduct = false;
+                    localStorage.setItem('haveProduct', haveProduct);
                     TriggerResultMessage("Operation Successful");
                     FetchData();
                 } else {
@@ -350,28 +416,23 @@ const ConfirmDelete = event => {
 const PassDetailToDelete = id => {
     const row = document.querySelector(`tr[id="${id}"]`);
 
-    let orderCode = row.querySelector(`td.octd`).innerText;
-    let shipName = row.querySelector(`td.sntd`).innerText;
-    let shipAddress = row.querySelector(`td.satd`).innerText;
-    let shipCity = row.querySelector(`td.scitd`).innerText;
-    let shipCountry = row.querySelector(`td.scotd`).innerText;
-    let shipTel = row.querySelector(`td.sttd`).innerText;
+    let seller = row.querySelector(`td.std`).innerText;
+    let buyer = row.querySelector(`td.btd`).innerText;
 
-    deleteConfirmModalBody.innerHTML = `You are deleting :<br><strong>OrderCode : ${orderCode}<br>ShipName : ${shipName}<br>ShipAddress : ${shipAddress}<br>ShipCity : ${shipCity}<br>ShipCountry : ${shipCountry}<br>ShipTel : ${shipTel}</strong><br>Are you sure ?`;
+    deleteConfirmModalBody.innerHTML = `You are deleting :<br><strong>Seller : ${seller}<br>Buyer : ${buyer}</strong><br>Are you sure ?`;
 }
 
 
-const ProductEdit = () => {
-    isEdited = true;
-    localStorage.setItem('isEdited', isEdited);
+const AddProduct = () => {
+    haveProduct = true;
+    localStorage.setItem('haveProduct', haveProduct);
     localStorage.setItem('selectRowList', JSON.stringify(selectRowList));
     window.location.href = '/Products/Index';
 }
 
-const ShowProductEdit = () => {
+const ShowProduct = async () => {
 
-    try {
-        let html = "";
+        html = "";
 
         productEditTable.innerHTML = html;
 
@@ -417,40 +478,55 @@ const ShowProductEdit = () => {
                               <td class="dtd">${detail.Discount}</td>
                                 
                             </tr>`;
+
+                let postprice = { UnitPrice: detail.UnitPrice, Quantity: detail.Quantity, Discount: detail.Discount }
+                postPriceList.push(postprice);
             });
 
-        html += `</tbody><button class="edit-btn"  onclick="ProductEdit()">
+    html += `
+            <button class="edit-btn"  onclick="AddProduct()">
                          EditProduct
-                 </button>`;
+                 </button><br>`;
 
-        productEditTable.innerHTML += html;
+    productEditTable.innerHTML += html;
+
+    const response = await fetch(`${baseURL}/GetTotalPrice`, {
+
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+        },
+        body: JSON.stringify({ OrderDetailViewModel: postPriceList })
+
+    });
+    const data = await response.json();
+    console.log(data.total);
+    TotalPrice.innerText = data.total;
+
+    RefreshForm();
 
 
-        RefreshForm();
-        selectRowList =JSON.parse(localStorage.getItem('selectRowList'));
-  
-        const row = document.querySelector(`tr[id="${selectRowList[0]}"]`);
+    if (selectRowList.length == 1) {
 
-        id.value = selectRowList[0];
-        orderCode.value = row.querySelector(`td.octd`).innerText;
-        shipName.value = row.querySelector(`td.sntd`).innerText;
-        shipAddress.value = row.querySelector(`td.satd`).innerText;
-        shipCity.value = row.querySelector(`td.scitd`).innerText;
-        shipCountry.value = row.querySelector(`td.scotd`).innerText;
-        shipTel.value = row.querySelector(`td.sttd`).innerText;
+            selectRowList = JSON.parse(localStorage.getItem('selectRowList'));
 
-        btnEdit.disabled = false;
-        btnAdd.disabled = true;
+            const row = document.querySelector(`tr[id="${selectRowList[0]}"]`);
 
-        document.querySelectorAll("#selectRow").forEach((checkBox) => {
-            if (checkBox.name == selectRowList[0]) {
-                checkBox.checked = true;
-            }
-        });
+            id.value = selectRowList[0];
+            seller.value = row.querySelector(`td.std`).innerText;
+            buyer.value = row.querySelector(`td.btd`).innerText;
 
-    } catch (e) {
-        console.log(e);
+            btnEdit.disabled = false;
+            btnAdd.disabled = true;
+
+            document.querySelectorAll("#selectRow").forEach((checkBox) => {
+                if (checkBox.name == selectRowList[0]) {
+                    checkBox.checked = true;
+                }
+            });
     }
+        
 
 }
 
@@ -471,7 +547,7 @@ const DeSelectAll = () => {
         btnAdd.disabled = true;
         btnEdit.disabled = true;
         btnDelete.disabled = false;
-        let html = "";
+        html = "";
         productEditTable.innerHTML = html;
         RefreshForm();
 
@@ -479,7 +555,7 @@ const DeSelectAll = () => {
         btnAdd.disabled = false;
         btnEdit.disabled = true;
         btnDelete.disabled = true;
-        let html = "";
+        html = "";
         productEditTable.innerHTML = html;
         RefreshForm();
     }
@@ -487,87 +563,39 @@ const DeSelectAll = () => {
 }
 
 const RefreshForm = () => {
-    orderCode.classList.remove("is-invalid", "is-valid");
-    shipName.classList.remove("is-invalid", "is-valid");
-    shipAddress.classList.remove("is-invalid", "is-valid");
-    shipCity.classList.remove("is-invalid", "is-valid");
-    shipCountry.classList.remove("is-invalid", "is-valid");
-    shipTel.classList.remove("is-invalid", "is-valid");
+    seller.classList.remove("is-invalid", "is-valid");
+    buyer.classList.remove("is-invalid", "is-valid");
 
-    orderCode.value = "";
-    shipName.value = "";
-    shipAddress.value = "";
-    shipCity.value = "";
-    shipCountry.value = "";
-    shipTel.value = "";
+    seller.value = "";
+    buyer.value = "";
 
-    orderCodeValidationMessage.innerText = "";
-    shipNameValidationMessage.innerText = "";
-    shipAddressValidationMessage.innerText = "";
-    shipCityValidationMessage.innerText = "";
-    shipCountryValidationMessage.innerText = "";
-    shipTelValidationMessage.innerText = "";
+    sellerValidationMessage.innerText = "";
+    buyerValidationMessage.innerText = "";
 }
 
 const ValidateFormDate = () => {
     let isValidDate = true;
 
-    if (orderCode.value === "") {
+    if (seller.value === "") {
 
-        orderCodeValidationMessage.innerText = "FirstName is requaired";
-        orderCode.classList.add("is-invalid");
+        sellerValidationMessage.innerText = "OrderCode is requaired";
+        seller.classList.add("is-invalid");
         isValidDate = false;
     }
     else {
-        orderCode.classList.add("is-valid");
+        seller.classList.add("is-valid");
     }
 
-    if (shipName.value === "") {
+    if (buyer.value === "") {
 
-        shipNameValidationMessage.innerText = "LastName is requaired";
-        shipName.classList.add("is-invalid");
+        buyerValidationMessage.innerText = "ShipName is requaired";
+        buyer.classList.add("is-invalid");
         isValidDate = false;
     }
     else {
-        shipName.classList.add("is-valid");
+        buyer.classList.add("is-valid");
     }
 
-    if (shipAddress.value === "") {
-
-        shipAddressValidationMessage.innerText = "NationalCode is requaired";
-        shipAddress.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipAddress.classList.add("is-valid");
-    }
-    if (shipCity.value === "") {
-
-        shipCityValidationMessage.innerText = "Address is requaired";
-        shipCity.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipCity.classList.add("is-valid");
-    }
-    if (shipCountry.value === "") {
-
-        shipCountryValidationMessage.innerText = "City is requaired";
-        shipCountry.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipCountry.classList.add("is-valid");
-    }
-    if (shipTel.value === "") {
-
-        shipTelValidationMessage.innerText = "Country is requaired";
-        shipTel.classList.add("is-invalid");
-        isValidDate = false;
-    }
-    else {
-        shipTel.classList.add("is-valid");
-    }
     return isValidDate;
 }
 
@@ -587,6 +615,8 @@ const SelectRow = checkBox => {
     if (selectRowList.length >= 1) {
         btnAdd.disabled = true;
         btnDelete.disabled = false;
+        html = "";
+        productEditTable.innerHTML = html; 
     } else {
         btnAdd.disabled = false;
         btnDelete.disabled = true;
@@ -597,16 +627,10 @@ const SelectRow = checkBox => {
         const row = document.querySelector(`tr[id="${selectRowList[0]}"]`);
 
         id.value = selectRowList[0];
-        orderCode.value = row.querySelector(`td.octd`).innerText;
-        shipName.value = row.querySelector(`td.sntd`).innerText;
-        shipAddress.value = row.querySelector(`td.satd`).innerText;
-        shipCity.value = row.querySelector(`td.scitd`).innerText;
-        shipCountry.value = row.querySelector(`td.scotd`).innerText;
-        shipTel.value = row.querySelector(`td.sttd`).innerText;
+        seller.value = row.querySelector(`td.std`).innerText;
+        buyer.value = row.querySelector(`td.btd`).innerText;
 
-        try {
-
-            let html = "";
+            html = "";
 
             productEditTable.innerHTML = html;
 
@@ -628,17 +652,13 @@ const SelectRow = checkBox => {
                           </tr>
                     </thead>`;
 
-            html += `<button class="edit-btn"  onclick="ProductEdit()">
-                         EditProduct
+        html += `<button class="edit-btn"  onclick="AddProduct()">
+                         AddProduct
                     </button>`;
 
             productEditTable.innerHTML = html; 
-
-        } catch (e) {
-            console.log(e);
-        }
         
-    } else {
+    }else{
         btnEdit.disabled = true;
         productEditTable.innerHTML = "";
         RefreshForm(true);
@@ -659,9 +679,14 @@ btnRefresh.addEventListener("click", FetchData);
 deleteConfirmModal.addEventListener("show.bs.modal", ConfirmDelete);
 btnEdit.addEventListener("click", Edit);
 chkselectAll.addEventListener("click", DeSelectAll);
-
-window.onload = FetchData();
-
-if (isEdited == "true") {
-    window.onload = ShowProductEdit();
+console.log(haveProduct);
+if (haveProduct == "true") {
+    window.onload = FetchData();
+    window.onload = ShowProduct();
+} else {
+    window.onload = FetchData();
 }
+
+
+
+
